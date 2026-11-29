@@ -18,25 +18,21 @@ endmodule
 
 module signed_add_with_overflow
 (
-  input  [3:0] a, b,
-  output [3:0] sum,
-  output       overflow
+  input  logic signed [3:0] a, b,
+  output logic signed [3:0] sum,
+  output logic overflow
 );
+  
+  logic signed [4:0] sum_wide;
+  assign sum_wide = a + b;
+  assign sum = sum_wide [3:0];
 
-  // Task:
-  //
-  // Implement a module that adds two signed numbers
-  // and detects an overflow.
-  //
-  // By "signed" we mean "two's complement numbers".
-  // See https://en.wikipedia.org/wiki/Two%27s_complement for details.
-  //
-  // The 'overflow' output bit should be set to 1
-  // when the resulting sum (either positive or negative)
-  // of two input arguments is greater or less than
-  // 4-bit maximum or minimum signed number.
-  //
-  // Otherwise the 'overflow' should be set to 0.
+  assign overflow = (a[3] == b[3] && sum[3] != b[3]); 
 
-
+  // 3'b111
+  // 3'b111
+  //4'b1110
+  // 3'b001
+  // 3'b101
+   
 endmodule

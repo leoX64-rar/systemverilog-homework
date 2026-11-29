@@ -68,23 +68,66 @@ endmodule
 // Task
 //----------------------------------------------------------------------------
 
-module sort_three_floats (
-    input        [0:2][FLEN - 1:0] unsorted,
-    output logic [0:2][FLEN - 1:0] sorted,
-    output                         err
+module sort_three_floats
+# (
+  parameter FLEN = 64
+)
+(
+  input        [FLEN - 1:0] unsorted [0:2],
+  output logic [FLEN - 1:0] sorted   [0:2],
+  output                    err
 );
 
-    // Task:
-    // Implement a module that accepts three Floating-Point numbers and outputs them in the increasing order.
-    // The module should be combinational with zero latency.
-    // The solution can use up to three instances of the "f_less_or_equal" module.
-    //
-    // Notes:
-    // res0 must be less or equal to the res1
-    // res1 must be less or equal to the res2
-    //
-    // The FLEN parameter is defined in the "import/preprocessed/cvw/config-shared.vh" file
-    // and usually equal to the bit width of the double-precision floating-point number, FP64, 64 bits.
+  
+  logic [FLEN - 1:0] s1_0, s1_1, s1_2;
+  wire le_01, err_01;
 
+  f_less_or_equal i_le_01 (
+    .a   (unsorted[0]),
+    .b   (unsorted[1]),
+    .res (le_01),
+    .err (err_01)
+  );
+
+  always_comb begin
+    s1_0 = le_01 ? unsorted[0] : unsorted[1];
+    s1_1 = le_01 ? unsorted[1] : unsorted[0];
+    s1_2 = unsorted[2];
+  end
+
+  
+  logic [FLEN - 1:0] s2_0, s2_1, s2_2;
+  wire le_12, err_12;
+
+  f_less_or_equal i_le_12 (
+    .a   (s1_1),
+    .b   (s1_2),
+    .res (le_12),
+    .err (err_12)
+  );
+
+  always_comb begin
+    s2_0 = s1_0;
+    s2_1 = le_12 ? s1_1 : s1_2;
+    s2_2 = le_12 ? s1_2 : s1_1;
+  end
+
+  
+  wire le_01_2, err_01_2;
+
+  f_less_or_equal i_le_01_2 (
+    .a   (s2_0),
+    .b   (s2_1),
+    .res (le_01_2),
+    .err (err_01_2)
+  );
+
+  always_comb begin
+    sorted[0] = le_01_2 ? s2_0 : s2_1;
+    sorted[1] = le_01_2 ? s2_1 : s2_0;
+    sorted[2] = s2_2;
+  end
+
+  assign err = err_01 | err_12 | err_01_2;
 
 endmodule
